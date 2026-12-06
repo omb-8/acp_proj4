@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 public final class RaceClient implements AutoCloseable {
 
@@ -24,6 +25,7 @@ public final class RaceClient implements AutoCloseable {
     }
 
     private final Listener listener;
+    private final Consumer<Runnable> uiDispatcher;
     private final ExecutorService ioPool = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "race-client-io");
         t.setDaemon(true);
@@ -40,7 +42,12 @@ public final class RaceClient implements AutoCloseable {
     private long latestRevision = -1;
 
     public RaceClient(Listener listener) {
+        this(listener, Platform::runLater);
+    }
+
+    public RaceClient(Listener listener, Consumer<Runnable> uiDispatcher) {
         this.listener = listener;
+        this.uiDispatcher = uiDispatcher;
     }
 
     public void connect(String host, int port) {
@@ -69,7 +76,7 @@ public final class RaceClient implements AutoCloseable {
             } catch (IOException e) {
                 closeSocket(s);
                 active.set(false);
-                Platform.runLater(() ->
+                uiDispatcher.accept(() ->
                         listener.onDisconnected("Connection failed: " + e.getMessage()));
             }
         });
@@ -82,11 +89,11 @@ public final class RaceClient implements AutoCloseable {
                 handleServerLine(line);
             }
             if (active.getAndSet(false)) {
-                Platform.runLater(() -> listener.onDisconnected("Server closed the connection."));
+                uiDispatcher.accept(() -> listener.onDisconnected("Server closed the connection."));
             }
         } catch (IOException e) {
             if (active.getAndSet(false)) {
-                Platform.runLater(() -> listener.onDisconnected("Disconnected from server."));
+                uiDispatcher.accept(() -> listener.onDisconnected("Disconnected from server."));
             }
         } finally {
             closeSocket(socket);
@@ -103,25 +110,25 @@ public final class RaceClient implements AutoCloseable {
             case "WELCOME" -> {
                 if (fields.length >= 2) {
                     String id = Protocol.decode(fields[1]);
-                    Platform.runLater(() -> listener.onConnected(id));
+                    uiDispatcher.accept(() -> listener.onConnected(id));
                 }
             }
             case "STATE" -> {
                 RaceSnapshot snapshot = parseState(fields);
                 if (snapshot != null && isNewer(snapshot)) {
-                    Platform.runLater(() -> listener.onStateUpdated(snapshot));
+                    uiDispatcher.accept(() -> listener.onStateUpdated(snapshot));
                 }
             }
             case "OK" -> {
                 if (fields.length >= 2) {
                     String msg = Protocol.decode(fields[1]);
-                    Platform.runLater(() -> listener.onFeedback(false, msg));
+                    uiDispatcher.accept(() -> listener.onFeedback(false, msg));
                 }
             }
             case "ERROR" -> {
                 if (fields.length >= 2) {
                     String msg = Protocol.decode(fields[1]);
-                    Platform.runLater(() -> listener.onFeedback(true, msg));
+                    uiDispatcher.accept(() -> listener.onFeedback(true, msg));
                 }
             }
             default -> {
@@ -216,7 +223,7 @@ public final class RaceClient implements AutoCloseable {
                 } catch (IOException e) {
                     if (active.getAndSet(false)) {
                         closeSocket(socket);
-                        Platform.runLater(() -> listener.onDisconnected("Failed to send command."));
+                        uiDispatcher.accept(() -> listener.onDisconnected("Failed to send command."));
                     }
                 }
             }
@@ -236,7 +243,7 @@ public final class RaceClient implements AutoCloseable {
                 }
                 closeSocket(socket);
             }
-            Platform.runLater(() -> listener.onDisconnected("Disconnected."));
+            uiDispatcher.accept(() -> listener.onDisconnected("Disconnected."));
         }
     }
 

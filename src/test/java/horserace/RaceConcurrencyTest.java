@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,28 +16,43 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 
-@Timeout(20)
+@Timeout(25)
 class RaceConcurrencyTest {
 
+    private static final AtomicInteger NEXT_PORT = new AtomicInteger(15050);
+
+    private int currentPort;
     private RaceServer server;
     private final List<ClientFixture> fixtures = new ArrayList<>();
 
     @BeforeEach
     void setUpServer() {
-        server = new RaceServer(Protocol.DEFAULT_PORT);
+        currentPort = NEXT_PORT.getAndIncrement();
+        server = new RaceServer(currentPort);
         Thread serverThread = new Thread(() -> {
             try {
                 server.start();
             } catch (IOException ignored) {
             }
-        }, "junit-race-server");
+        }, "junit-race-server-" + currentPort);
         serverThread.setDaemon(true);
         serverThread.start();
+
+        // Block until ServerSocket is bound and accepting connections
+        await().atMost(Duration.ofSeconds(3)).until(() -> {
+            try (Socket probe = new Socket()) {
+                probe.connect(new InetSocketAddress(Protocol.DEFAULT_HOST, currentPort), 100);
+                return true;
+            } catch (IOException e) {
+                return false;
+            }
+        });
     }
 
     @AfterEach
@@ -50,7 +67,7 @@ class RaceConcurrencyTest {
     private ClientFixture newConnectedClient() {
         ClientFixture fixture = new ClientFixture();
         fixtures.add(fixture);
-        fixture.client.connect(Protocol.DEFAULT_HOST, Protocol.DEFAULT_PORT);
+        fixture.client.connect(Protocol.DEFAULT_HOST, currentPort);
 
         await().atMost(Duration.ofSeconds(3))
                 .until(() -> !fixture.clientId.get().isEmpty() && fixture.snapshot.get() != null);
@@ -83,7 +100,6 @@ class RaceConcurrencyTest {
         pool.shutdown();
         assertTrue(pool.awaitTermination(5, TimeUnit.SECONDS));
 
-        // Wait until all 8 clients have received feedback
         await().atMost(Duration.ofSeconds(3))
                 .until(() -> clients.stream().allMatch(c -> !c.feedbacks.isEmpty()));
 
@@ -94,14 +110,15 @@ class RaceConcurrencyTest {
                 .filter(c -> c.feedbacks.contains("Horse 1 is already taken."))
                 .count();
 
-        assertEquals(1, winners);
-        assertEquals(clients.size() - 1, rejections);
+        assertEquals(1, winners, "Exactly one client must win Horse 1");
+        assertEquals(clients.size() - 1, rejections, "All competing clients must be rejected");
 
         ClientFixture horse1Owner = clients.stream()
                 .filter(c -> c.feedbacks.contains("Selected Horse 1."))
                 .findFirst()
                 .orElseThrow();
 
+        // Assign Horses 2..6 to the remaining non-owning clients; leave 2 as spectators
         int horseToPick = 2;
         for (ClientFixture c : clients) {
             if (c != horse1Owner && horseToPick <= 6) {
@@ -112,6 +129,7 @@ class RaceConcurrencyTest {
             }
         }
 
+        // Attempt invalid swap onto occupied Horse 2; verify Horse 1 ownership is retained
         horse1Owner.client.sendSelect(roundId, 2);
         await().atMost(Duration.ofSeconds(3))
                 .until(() -> horse1Owner.feedbacks.contains("Horse 2 is already taken."));
@@ -152,14 +170,16 @@ class RaceConcurrencyTest {
         assertTrue(pool.awaitTermination(5, TimeUnit.SECONDS));
 
         await().atMost(Duration.ofSeconds(3))
-                .until(() -> clients.stream().allMatch(c -> !c.feedbacks.isEmpty()));
+                .until(() -> clients.stream().allMatch(c ->
+                        c.feedbacks.contains("Race started!")
+                                || c.feedbacks.contains("The race has already started or finished.")));
 
         long startedCount = clients.stream()
                 .filter(c -> c.feedbacks.contains("Race started!"))
                 .count();
-        assertEquals(1, startedCount);
+        assertEquals(1, startedCount, "Exactly one START request must transition WAITING -> RUNNING");
 
-        await().atMost(Duration.ofSeconds(15))
+        await().atMost(Duration.ofSeconds(18))
                 .until(() -> clients.stream().allMatch(c -> c.snapshot.get().phase() == RaceEngine.Phase.FINISHED));
 
         RaceSnapshot finalState = clients.get(0).snapshot.get();
@@ -167,6 +187,7 @@ class RaceConcurrencyTest {
         assertFalse(finalState.winnerClient().isEmpty());
         assertEquals(finalState.owners()[finalState.winnerHorse() - 1], finalState.winnerClient());
         assertTrue(finalState.elapsedMillis() > 0);
+        assertEquals(100, finalState.positions()[finalState.winnerHorse() - 1]);
     }
 
     @Test
@@ -177,8 +198,9 @@ class RaceConcurrencyTest {
         long round1 = c1.snapshot.get().roundId();
         c1.client.sendStart(round1);
 
-        await().atMost(Duration.ofSeconds(15))
-                .until(() -> c1.snapshot.get().phase() == RaceEngine.Phase.FINISHED);
+        await().atMost(Duration.ofSeconds(18))
+                .until(() -> c1.snapshot.get().phase() == RaceEngine.Phase.FINISHED
+                        && c2.snapshot.get().phase() == RaceEngine.Phase.FINISHED);
 
         assertEquals("", c1.snapshot.get().winnerClient());
 
@@ -206,7 +228,7 @@ class RaceConcurrencyTest {
         long createdCount = List.of(c1, c2).stream()
                 .filter(c -> c.feedbacks.contains("Round 2 is ready."))
                 .count();
-        assertEquals(1, createdCount);
+        assertEquals(1, createdCount, "Concurrent NEW_RACE requests must create only one new round");
         assertEquals(RaceEngine.Phase.WAITING, c1.snapshot.get().phase());
         assertArrayEquals(new int[6], c1.snapshot.get().positions());
     }
@@ -218,6 +240,7 @@ class RaceConcurrencyTest {
 
         long round1 = c1.snapshot.get().roundId();
 
+        // Select during WAITING then disconnect -> selection released
         c1.client.sendSelect(round1, 1);
         await().atMost(Duration.ofSeconds(3))
                 .until(() -> c1.clientId.get().equals(c2.snapshot.get().owners()[0]));
@@ -226,6 +249,7 @@ class RaceConcurrencyTest {
         await().atMost(Duration.ofSeconds(3))
                 .until(() -> c2.snapshot.get().owners()[0].isEmpty());
 
+        // Select Horse 4, start race, then disconnect -> selection preserved
         c2.client.sendSelect(round1, 4);
         await().atMost(Duration.ofSeconds(3))
                 .until(() -> c2.clientId.get().equals(c2.snapshot.get().owners()[3]));
@@ -237,8 +261,10 @@ class RaceConcurrencyTest {
 
         c2.close();
 
+        // Late joiner sees preserved selection and receives proper validation feedback
         ClientFixture lateJoiner = newConnectedClient();
-        assertEquals(c2Id, lateJoiner.snapshot.get().owners()[3]);
+        await().atMost(Duration.ofSeconds(3))
+                .until(() -> c2Id.equals(lateJoiner.snapshot.get().owners()[3]));
 
         lateJoiner.client.sendSelect(999L, 1);
         await().atMost(Duration.ofSeconds(3))
@@ -249,7 +275,7 @@ class RaceConcurrencyTest {
         final AtomicReference<String> clientId = new AtomicReference<>("");
         final AtomicReference<RaceSnapshot> snapshot = new AtomicReference<>();
         final List<String> feedbacks = new CopyOnWriteArrayList<>();
-        final RaceClient client = new RaceClient(this);
+        final RaceClient client = new RaceClient(this, Runnable::run);
 
         @Override
         public void onConnected(String id) {
