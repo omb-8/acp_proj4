@@ -4,25 +4,6 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Shared line protocol. Each message is one UTF-8 line.
- *
- * Client -> server:
- *   SELECT|roundId|horseNumber
- *   WATCH|roundId
- *   START|roundId
- *   NEW_RACE|roundId
- *   DISCONNECT
- *
- * Server -> client:
- *   WELCOME|clientId
- *   STATE|roundId|revision|phase|countdownMillis|positionsCSV|ownersCSV|
- *         winnerHorse|winnerClient|elapsedMillis
- *   OK|urlEncodedMessage
- *   ERROR|urlEncodedMessage
- *
- * Empty owner/winner-client fields are represented by an empty string.
- */
 public final class Protocol {
     private Protocol() {}
 
