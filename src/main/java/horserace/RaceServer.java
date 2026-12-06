@@ -1,4 +1,4 @@
-package edu.uwf.horserace;
+package horserace;
 
 import java.io.IOException;
 import java.net.ServerSocket;

@@ -1,4 +1,4 @@
-package edu.uwf.horserace;
+package horserace;
 
 import java.util.Arrays;
 import java.util.HashMap;

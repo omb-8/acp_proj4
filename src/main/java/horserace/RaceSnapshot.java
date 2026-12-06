@@ -1,4 +1,4 @@
-package edu.uwf.horserace;
+package horserace;
 
 public record RaceSnapshot(
         long roundId,

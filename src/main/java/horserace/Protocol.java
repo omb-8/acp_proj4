@@ -1,4 +1,4 @@
-package edu.uwf.horserace;
+package horserace;
 
 import java.net.URLDecoder;
 import java.net.URLEncoder;
