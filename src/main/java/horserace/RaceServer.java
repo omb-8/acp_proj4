@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** TCP host for the shared horse race. Run this class as a Java application. */
 public final class RaceServer implements AutoCloseable {
 
     private final int port;
