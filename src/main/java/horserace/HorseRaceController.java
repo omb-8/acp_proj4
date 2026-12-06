@@ -4,6 +4,9 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -13,14 +16,22 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import javafx.util.Duration;
 
+import java.io.IOException;
 import java.util.Locale;
 
 public final class HorseRaceController implements RaceClient.Listener {
 
     private static final int HORSE_COUNT = 6;
     private static final int FINISH_POS = 100;
+    private static final double HORSE_HALF_WIDTH = 22.0; // Matches prefWidth="44" in horse_race.fxml
+
+    private Stage winnerPopupStage;
+    private long popupShownForRound = -1;
 
     @FXML private TextField hostField;
     @FXML private TextField portField;
@@ -87,6 +98,7 @@ public final class HorseRaceController implements RaceClient.Listener {
     }
 
     public void shutdown() {
+        closeWinnerPopup();
         if (countdownTicker != null) {
             countdownTicker.stop();
         }
@@ -156,6 +168,8 @@ public final class HorseRaceController implements RaceClient.Listener {
             return;
         }
 
+        closeWinnerPopup();
+        popupShownForRound = -1;
         model.setConnected(false);
         connectionStatusLabel.setText("Connecting to " + host + ":" + port + "...");
         connectionStatusLabel.setTextFill(Color.web("#b45309"));
@@ -231,6 +245,16 @@ public final class HorseRaceController implements RaceClient.Listener {
         }
 
         refreshResultBanner(snapshot);
+
+        if (snapshot.phase() == RaceEngine.Phase.FINISHED) {
+            if (popupShownForRound != snapshot.roundId()) {
+                popupShownForRound = snapshot.roundId();
+                showWinnerPopup(snapshot);
+            }
+        } else {
+            closeWinnerPopup();
+        }
+
         refreshControls();
     }
 
@@ -249,12 +273,54 @@ public final class HorseRaceController implements RaceClient.Listener {
 
     @Override
     public void onDisconnected(String reason) {
+        closeWinnerPopup();
         model.setConnected(false);
         connectionStatusLabel.setText("Disconnected");
         connectionStatusLabel.setTextFill(Color.web("#dc2626"));
         clientIdLabel.setText("ID: Disconnected");
         onFeedback(true, reason);
         refreshControls();
+    }
+
+    private void showWinnerPopup(RaceSnapshot s) {
+        closeWinnerPopup();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/horserace/winner_popup.fxml"));
+            Parent popupRoot = loader.load();
+
+            WinnerPopupController popupController = loader.getController();
+            popupController.configure(
+                    s,
+                    model.getClientId(),
+                    () -> {
+                        RaceSnapshot current = model.getSnapshot();
+                        if (current != null) {
+                            client.sendNewRace(current.roundId());
+                        }
+                    },
+                    this::closeWinnerPopup
+            );
+
+            winnerPopupStage = new Stage();
+            winnerPopupStage.initModality(Modality.NONE);
+            Window ownerWindow = roundLabel.getScene() != null ? roundLabel.getScene().getWindow() : null;
+            if (ownerWindow != null) {
+                winnerPopupStage.initOwner(ownerWindow);
+            }
+            winnerPopupStage.setTitle("Round " + s.roundId() + " Results");
+            winnerPopupStage.setResizable(false);
+            winnerPopupStage.setScene(new Scene(popupRoot));
+            winnerPopupStage.show();
+        } catch (IOException e) {
+            onFeedback(true, "Could not load winner popup: " + e.getMessage());
+        }
+    }
+
+    private void closeWinnerPopup() {
+        if (winnerPopupStage != null) {
+            winnerPopupStage.close();
+            winnerPopupStage = null;
+        }
     }
 
     private void refreshCountdownLabel() {
@@ -339,9 +405,9 @@ public final class HorseRaceController implements RaceClient.Listener {
         RaceSnapshot s = model.getSnapshot();
         int pos = (s != null) ? Math.max(0, Math.min(FINISH_POS, s.positions()[index])) : 0;
 
-        double usableTravel = (finishX - startX) - 17;
+        double usableTravel = (finishX - startX) - HORSE_HALF_WIDTH;
         double ratio = pos / (double) FINISH_POS;
         double centerX = startX + (usableTravel * ratio);
-        horseToken.setLayoutX(Math.max(6, centerX - 17));
+        horseToken.setLayoutX(Math.max(4, centerX - HORSE_HALF_WIDTH));
     }
 }

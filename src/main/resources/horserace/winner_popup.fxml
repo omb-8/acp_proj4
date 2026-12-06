@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Font?>
+
+<VBox fx:id="cardRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="horserace.WinnerPopupController"
+      alignment="CENTER" spacing="12" prefWidth="400" prefHeight="290"
+      style="-fx-background-color: linear-gradient(to bottom, #ffffff, #f8fafc); -fx-border-color: #16a34a; -fx-border-width: 3; -fx-border-radius: 10; -fx-background-radius: 10;">
+    <padding>
+        <Insets top="22" right="26" bottom="22" left="26"/>
+    </padding>
+
+    <SVGPath content="M 10,4 H 38 V 14 C 38,22 31,27 26,28 V 34 H 34 V 38 H 14 V 34 H 22 V 28 C 17,27 10,22 10,14 Z M 10,7 H 4 V 13 C 4,17 7,19 10,19 Z M 38,7 H 44 V 13 C 44,17 41,19 38,19 Z"
+             fill="#f59e0b" stroke="#78350f" strokeWidth="1.5"/>
+
+    <Label fx:id="badgeLabel" text="HORSE 1" textFill="WHITE"
+           style="-fx-background-color: #e63946; -fx-background-radius: 20;">
+        <padding><Insets top="6" right="16" bottom="6" left="16"/></padding>
+        <font><Font name="System Bold" size="15"/></font>
+    </Label>
+
+    <Label fx:id="headlineLabel" text="Horse 1 wins!" textFill="#0f172a">
+        <font><Font name="System Bold" size="22"/></font>
+    </Label>
+
+    <Label fx:id="outcomeLabel" text="Outcome" wrapText="true" alignment="CENTER" textFill="#334155">
+        <font><Font size="14"/></font>
+    </Label>
+
+    <Label fx:id="timeLabel" text="Official Race Time: 0.00 seconds" textFill="#475569">
+        <font><Font name="Monospaced Bold" size="13"/></font>
+    </Label>
+
+    <HBox alignment="CENTER" spacing="12">
+        <padding><Insets top="8"/></padding>
+        <Button text="New Race" prefHeight="34" onAction="#handleNewRace"
+                style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 0 18 0 18;"/>
+        <Button text="Close" prefHeight="34" onAction="#handleClose"
+                style="-fx-padding: 0 16 0 16;"/>
+    </HBox>
+</VBox>

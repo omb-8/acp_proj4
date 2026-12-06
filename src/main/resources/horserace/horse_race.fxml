@@ -16,6 +16,7 @@
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.shape.SVGPath?>
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="horserace.HorseRaceController"
@@ -94,9 +95,12 @@
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;">
                     <Line startX="24" startY="4" endX="24" endY="40" stroke="#64748b" strokeWidth="2"/>
                     <Line fx:id="finishLine1" startX="400" startY="4" endX="400" endY="40" stroke="#dc2626" strokeWidth="3"/>
-                    <StackPane fx:id="horseToken1" prefWidth="34" prefHeight="22" layoutX="7" layoutY="11">
-                        <Rectangle width="34" height="22" arcWidth="8" arcHeight="8" fill="#e63946" stroke="#0f172a" strokeWidth="1.2"/>
-                        <Label text="1" textFill="WHITE"><font><Font name="System Bold" size="12"/></font></Label>
+                    <StackPane fx:id="horseToken1" prefWidth="44" prefHeight="30" layoutX="6" layoutY="7">
+                        <SVGPath content="M 6,24 L 8,17 L 4,15 L 6,12 L 12,12 L 24,11 L 28,4 L 32,2 L 33,5 L 38,8 L 36,11 L 31,11 L 30,17 L 33,26 L 30,26 L 27,19 L 15,19 L 12,26 L 9,26 L 11,19 L 7,24 Z"
+                                 fill="#e63946" stroke="#0f172a" strokeWidth="1.2"/>
+                        <Label text="1" textFill="WHITE" translateX="-2" translateY="-1">
+                            <font><Font name="System Bold" size="10"/></font>
+                        </Label>
                     </StackPane>
                 </Pane>
                 <Label fx:id="posLabel1" text="0%" prefWidth="42" alignment="CENTER_RIGHT"><font><Font name="Monospaced Bold" size="12"/></font></Label>
@@ -112,9 +116,12 @@
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;">
                     <Line startX="24" startY="4" endX="24" endY="40" stroke="#64748b" strokeWidth="2"/>
                     <Line fx:id="finishLine2" startX="400" startY="4" endX="400" endY="40" stroke="#dc2626" strokeWidth="3"/>
-                    <StackPane fx:id="horseToken2" prefWidth="34" prefHeight="22" layoutX="7" layoutY="11">
-                        <Rectangle width="34" height="22" arcWidth="8" arcHeight="8" fill="#2a9d8f" stroke="#0f172a" strokeWidth="1.2"/>
-                        <Label text="2" textFill="WHITE"><font><Font name="System Bold" size="12"/></font></Label>
+                    <StackPane fx:id="horseToken2" prefWidth="44" prefHeight="30" layoutX="6" layoutY="7">
+                        <SVGPath content="M 6,24 L 8,17 L 4,15 L 6,12 L 12,12 L 24,11 L 28,4 L 32,2 L 33,5 L 38,8 L 36,11 L 31,11 L 30,17 L 33,26 L 30,26 L 27,19 L 15,19 L 12,26 L 9,26 L 11,19 L 7,24 Z"
+                                 fill="#0d9488" stroke="#0f172a" strokeWidth="1.2"/>
+                        <Label text="2" textFill="WHITE" translateX="-2" translateY="-1">
+                            <font><Font name="System Bold" size="10"/></font>
+                        </Label>
                     </StackPane>
                 </Pane>
                 <Label fx:id="posLabel2" text="0%" prefWidth="42" alignment="CENTER_RIGHT"><font><Font name="Monospaced Bold" size="12"/></font></Label>
@@ -130,9 +137,12 @@
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;">
                     <Line startX="24" startY="4" endX="24" endY="40" stroke="#64748b" strokeWidth="2"/>
                     <Line fx:id="finishLine3" startX="400" startY="4" endX="400" endY="40" stroke="#dc2626" strokeWidth="3"/>
-                    <StackPane fx:id="horseToken3" prefWidth="34" prefHeight="22" layoutX="7" layoutY="11">
-                        <Rectangle width="34" height="22" arcWidth="8" arcHeight="8" fill="#d97706" stroke="#0f172a" strokeWidth="1.2"/>
-                        <Label text="3" textFill="WHITE"><font><Font name="System Bold" size="12"/></font></Label>
+                    <StackPane fx:id="horseToken3" prefWidth="44" prefHeight="30" layoutX="6" layoutY="7">
+                        <SVGPath content="M 6,24 L 8,17 L 4,15 L 6,12 L 12,12 L 24,11 L 28,4 L 32,2 L 33,5 L 38,8 L 36,11 L 31,11 L 30,17 L 33,26 L 30,26 L 27,19 L 15,19 L 12,26 L 9,26 L 11,19 L 7,24 Z"
+                                 fill="#d97706" stroke="#0f172a" strokeWidth="1.2"/>
+                        <Label text="3" textFill="WHITE" translateX="-2" translateY="-1">
+                            <font><Font name="System Bold" size="10"/></font>
+                        </Label>
                     </StackPane>
                 </Pane>
                 <Label fx:id="posLabel3" text="0%" prefWidth="42" alignment="CENTER_RIGHT"><font><Font name="Monospaced Bold" size="12"/></font></Label>
@@ -148,9 +158,12 @@
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;">
                     <Line startX="24" startY="4" endX="24" endY="40" stroke="#64748b" strokeWidth="2"/>
                     <Line fx:id="finishLine4" startX="400" startY="4" endX="400" endY="40" stroke="#dc2626" strokeWidth="3"/>
-                    <StackPane fx:id="horseToken4" prefWidth="34" prefHeight="22" layoutX="7" layoutY="11">
-                        <Rectangle width="34" height="22" arcWidth="8" arcHeight="8" fill="#457b9d" stroke="#0f172a" strokeWidth="1.2"/>
-                        <Label text="4" textFill="WHITE"><font><Font name="System Bold" size="12"/></font></Label>
+                    <StackPane fx:id="horseToken4" prefWidth="44" prefHeight="30" layoutX="6" layoutY="7">
+                        <SVGPath content="M 6,24 L 8,17 L 4,15 L 6,12 L 12,12 L 24,11 L 28,4 L 32,2 L 33,5 L 38,8 L 36,11 L 31,11 L 30,17 L 33,26 L 30,26 L 27,19 L 15,19 L 12,26 L 9,26 L 11,19 L 7,24 Z"
+                                 fill="#2563eb" stroke="#0f172a" strokeWidth="1.2"/>
+                        <Label text="4" textFill="WHITE" translateX="-2" translateY="-1">
+                            <font><Font name="System Bold" size="10"/></font>
+                        </Label>
                     </StackPane>
                 </Pane>
                 <Label fx:id="posLabel4" text="0%" prefWidth="42" alignment="CENTER_RIGHT"><font><Font name="Monospaced Bold" size="12"/></font></Label>
@@ -166,9 +179,12 @@
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;">
                     <Line startX="24" startY="4" endX="24" endY="40" stroke="#64748b" strokeWidth="2"/>
                     <Line fx:id="finishLine5" startX="400" startY="4" endX="400" endY="40" stroke="#dc2626" strokeWidth="3"/>
-                    <StackPane fx:id="horseToken5" prefWidth="34" prefHeight="22" layoutX="7" layoutY="11">
-                        <Rectangle width="34" height="22" arcWidth="8" arcHeight="8" fill="#ea580c" stroke="#0f172a" strokeWidth="1.2"/>
-                        <Label text="5" textFill="WHITE"><font><Font name="System Bold" size="12"/></font></Label>
+                    <StackPane fx:id="horseToken5" prefWidth="44" prefHeight="30" layoutX="6" layoutY="7">
+                        <SVGPath content="M 6,24 L 8,17 L 4,15 L 6,12 L 12,12 L 24,11 L 28,4 L 32,2 L 33,5 L 38,8 L 36,11 L 31,11 L 30,17 L 33,26 L 30,26 L 27,19 L 15,19 L 12,26 L 9,26 L 11,19 L 7,24 Z"
+                                 fill="#ea580c" stroke="#0f172a" strokeWidth="1.2"/>
+                        <Label text="5" textFill="WHITE" translateX="-2" translateY="-1">
+                            <font><Font name="System Bold" size="10"/></font>
+                        </Label>
                     </StackPane>
                 </Pane>
                 <Label fx:id="posLabel5" text="0%" prefWidth="42" alignment="CENTER_RIGHT"><font><Font name="Monospaced Bold" size="12"/></font></Label>
@@ -184,9 +200,12 @@
                       style="-fx-background-color: #f8fafc; -fx-border-color: #cbd5e1; -fx-border-radius: 4; -fx-background-radius: 4;">
                     <Line startX="24" startY="4" endX="24" endY="40" stroke="#64748b" strokeWidth="2"/>
                     <Line fx:id="finishLine6" startX="400" startY="4" endX="400" endY="40" stroke="#dc2626" strokeWidth="3"/>
-                    <StackPane fx:id="horseToken6" prefWidth="34" prefHeight="22" layoutX="7" layoutY="11">
-                        <Rectangle width="34" height="22" arcWidth="8" arcHeight="8" fill="#8338ec" stroke="#0f172a" strokeWidth="1.2"/>
-                        <Label text="6" textFill="WHITE"><font><Font name="System Bold" size="12"/></font></Label>
+                    <StackPane fx:id="horseToken6" prefWidth="44" prefHeight="30" layoutX="6" layoutY="7">
+                        <SVGPath content="M 6,24 L 8,17 L 4,15 L 6,12 L 12,12 L 24,11 L 28,4 L 32,2 L 33,5 L 38,8 L 36,11 L 31,11 L 30,17 L 33,26 L 30,26 L 27,19 L 15,19 L 12,26 L 9,26 L 11,19 L 7,24 Z"
+                                 fill="#7c3aed" stroke="#0f172a" strokeWidth="1.2"/>
+                        <Label text="6" textFill="WHITE" translateX="-2" translateY="-1">
+                            <font><Font name="System Bold" size="10"/></font>
+                        </Label>
                     </StackPane>
                 </Pane>
                 <Label fx:id="posLabel6" text="0%" prefWidth="42" alignment="CENTER_RIGHT"><font><Font name="Monospaced Bold" size="12"/></font></Label>
