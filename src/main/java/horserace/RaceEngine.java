@@ -11,10 +11,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/**
- * Owns all authoritative race state. Socket and UI code must not modify this class's fields.
- * All transitions are guarded by lock; network output is delegated to a non-blocking callback.
- */
 public final class RaceEngine implements AutoCloseable {
     public enum Phase { WAITING, RUNNING, FINISHED }
 
