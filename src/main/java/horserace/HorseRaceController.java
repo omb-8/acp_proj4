@@ -17,10 +17,6 @@ import javafx.util.Duration;
 
 import java.util.Locale;
 
-/**
- * FXML Controller mediating between horse_race.fxml (View),
- * RaceClientModel (Model), and RaceClient (network service).
- */
 public final class HorseRaceController implements RaceClient.Listener {
 
     private static final int HORSE_COUNT = 6;
