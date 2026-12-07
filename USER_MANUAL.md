@@ -2,11 +2,11 @@
 
 ## Group
 - Member 1: Olivia Bunch
-- Member 2: [Partner name]
+- Member 2: Caleb Metz 
 
 ## Entry points
 - Server: `edu.uwf.horserace.RaceServer`
-- JavaFX client: `edu.uwf.horserace.HorseRaceClientApp` (client implementation assigned to partner)
+- JavaFX client: `edu.uwf.horserace.HorseRaceClientApp` 
 
 ## Eclipse setup and launch
 1. Install JDK 21 and Eclipse with Maven support.
@@ -15,8 +15,3 @@
 4. Run `HorseRaceClientApp` using **Run As > Java Application**. Launch it again for each additional client window.
 5. The default client destination should be `localhost:5050`. The client should allow the host and port to be changed.
 
-## Current implementation status
-- Server-side game engine, TCP server, and line protocol are implemented in this project.
-- The JavaFX client files are assigned to the second group member and must be completed and integrated.
-- Known limitation until client integration: the server can be exercised with a line-oriented TCP client, but the required JavaFX application is not yet complete.
-- Bonus features: not implemented yet.
